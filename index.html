@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Político — Dashboard Mestre</title>
+  <style>
+    :root {
+      --bg: #f6f7fb;
+      --panel: #ffffff;
+      --panel-2: #f9fafc;
+      --line: #e7eaf2;
+      --text: #161a23;
+      --muted: #667085;
+      --green: #12b76a;
+      --yellow: #f79009;
+      --red: #f04438;
+      --blue: #2e6cff;
+      --shadow: 0 10px 30px rgba(17, 24, 39, 0.06);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top left, #ffffff 0%, #f6f7fb 45%, #eef2f8 100%);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: rgba(255,255,255,0.82);
+      backdrop-filter: blur(18px);
+      padding: 28px 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #1f3dff, #6f7dff);
+      box-shadow: var(--shadow);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .nav-section {
+      margin: 24px 0;
+    }
+
+    .nav-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #98a2b3;
+      margin-bottom: 10px;
+      padding: 0 10px;
+    }
+
+    .nav-item {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 14px;
+      color: var(--text);
+      cursor: pointer;
+      font-size: 14px;
+      margin-bottom: 6px;
+    }
+
+    .nav-item.active {
+      background: #eef3ff;
+      color: #1f43f3;
+      font-weight: 600;
+    }
+
+    .nav-item span:last-child {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tenant-card {
+      margin-top: 22px;
+      background: linear-gradient(180deg, #ffffff, #f7f9ff);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .tenant-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .tenant-name {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 6px 0 4px;
+    }
+
+    .tenant-meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .main {
+      padding: 26px;
+    }
+
+    .topbar {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .topbar-left h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.05;
+    }
+
+    .topbar-left p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .control, .primary-btn {
+      border: 1px solid var(--line);
+      background: white;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #2448ff, #5470ff);
+      color: white;
+      border: 0;
+      font-weight: 600;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .pulse-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      margin-bottom: 16px;
+    }
+
+    .hero-grid {
+      grid-template-columns: 1.3fr 1fr;
+      margin-bottom: 16px;
+    }
+
+    .mid-grid {
+      grid-template-columns: 1.2fr 0.8fr;
+      margin-bottom: 16px;
+    }
+
+    .bottom-grid {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .card .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #98a2b3;
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .metric-sub {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .delta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    .delta.up { background: rgba(18,183,106,.12); color: var(--green); }
+    .delta.warn { background: rgba(247,144,9,.12); color: var(--yellow); }
+    .delta.down { background: rgba(240,68,56,.12); color: var(--red); }
+    .delta.info { background: rgba(46,108,255,.10); color: var(--blue); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .status-yellow { background: rgba(247,144,9,.12); color: var(--yellow); }
+    .status-red { background: rgba(240,68,56,.12); color: var(--red); }
+    .status-green { background: rgba(18,183,106,.12); color: var(--green); }
+
+    .hero-title {
+      font-size: 30px;
+      line-height: 1.08;
+      margin: 0 0 12px;
+      max-width: 720px;
+    }
+
+    .hero-text {
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+      margin-bottom: 18px;
+      max-width: 760px;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .mini-stat {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px 14px;
+      min-width: 150px;
+    }
+
+    .mini-stat .label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .mini-stat .value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .action-item {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      margin-bottom: 10px;
+    }
+
+    .action-item strong {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 14px;
+    }
+
+    .action-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .map {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .city-tile {
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #fff, #fafcff);
+    }
+
+    .city-tile.red { border-color: rgba(240,68,56,.22); background: linear-gradient(180deg, rgba(240,68,56,.08), rgba(255,255,255,1)); }
+    .city-tile.yellow { border-color: rgba(247,144,9,.22); background: linear-gradient(180deg, rgba(247,144,9,.08), rgba(255,255,255,1)); }
+    .city-tile.green { border-color: rgba(18,183,106,.22); background: linear-gradient(180deg, rgba(18,183,106,.08), rgba(255,255,255,1)); }
+
+    .city-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 10px;
+    }
+
+    .city-name { font-weight: 700; }
+    .city-theme { color: var(--muted); font-size: 12px; }
+    .city-score { font-size: 13px; font-weight: 700; }
+
+    .list {
+      margin: 10px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .list-item {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 12px;
+      align-items: start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .list-item:last-child { border-bottom: 0; }
+
+    .bullet {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      margin-top: 6px;
+    }
+
+    .bullet.red { background: var(--red); }
+    .bullet.yellow { background: var(--yellow); }
+    .bullet.green { background: var(--green); }
+    .bullet.blue { background: var(--blue); }
+
+    .item-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .item-sub {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .item-badge {
+      font-size: 12px;
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .timeline .list-item {
+      grid-template-columns: 74px 1fr auto;
+    }
+
+    .time {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding-top: 2px;
+    }
+
+    .footnote {
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 1320px) {
+      .pulse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .hero-grid, .mid-grid, .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main { padding: 18px; }
+      .topbar { flex-direction: column; align-items: stretch; }
+      .controls { justify-content: flex-start; }
+      .pulse-grid { grid-template-columns: 1fr 1fr; }
+      .map { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .pulse-grid { grid-template-columns: 1fr; }
+      .hero-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">RP</div>
+        <div>
+          <h1>Radar Político</h1>
+          <p>Centro de comando estratégico</p>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Visão Executiva</div>
+        <button class="nav-item active"><span>Briefing de Guerra</span><span>Hoje</span></button>
+        <button class="nav-item"><span>Momentos Estratégicos</span><span>12</span></button>
+        <button class="nav-item"><span>Ações Recomendadas</span><span>3</span></button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Diagnóstico</div>
+        <button class="nav-item"><span>Narrativas</span><span>6 temas</span></button>
+        <button class="nav-item"><span>Mapa de Risco</span><span>14 cidades</span></button>
+        <button class="nav-item"><span>Adversários</span><span>2 ativos</span></button>
+        <button class="nav-item"><span>Entrevistas</span><span>4</span></button>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-title">Operação</div>
+        <button class="nav-item"><span>Inbox de Alertas</span><span>5</span></button>
+        <button class="nav-item"><span>Evidências</span><span>Auditável</span></button>
+        <button class="nav-item"><span>Fontes e Confiabilidade</span><span>82%</span></button>
+      </div>
+
+      <div class="tenant-card">
+        <div class="tenant-label">Cliente</div>
+        <div class="tenant-name">Campanha Governo RO</div>
+        <div class="tenant-meta">
+          Candidato: Marcos Souza<br/>
+          Estado: Rondônia<br/>
+          Atualizado há 4 min
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-left">
+          <h2>Briefing de Guerra</h2>
+          <p>Uma visão limpa do campo: o que mudou, onde está a pressão e o que exige ação hoje.</p>
+        </div>
+        <div class="controls">
+          <button class="control">Últimas 24h</button>
+          <button class="control">Todos os temas</button>
+          <button class="control">Rondônia</button>
+          <button class="primary-btn">Exportar briefing</button>
+        </div>
+      </div>
+
+      <section class="grid pulse-grid">
+        <article class="card">
+          <div class="eyebrow">Estado do cenário</div>
+          <div class="metric-value">Atenção</div>
+          <div class="metric-sub">Percepção geral estável, mas com deterioração localizada em Porto Velho e início de expansão temática.</div>
+          <div class="delta warn">▲ Pressão crescente nas últimas 6h</div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Sentimento consolidado</div>
+          <div class="metric-value">-0,12</div>
+          <div class="metric-sub">Negativo leve, puxado por segurança pública e atendimento.</div>
+          <div class="delta down">▼ -3% vs janela anterior</div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Share of voice</div>
+          <div class="metric-value">34%</div>
+          <div class="metric-sub">Você segue liderando a conversa, mas perdeu 4 pontos para o principal adversário.</div>
+          <div class="delta warn">Adversário Silva +4 pts</div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Alertas abertos</div>
+          <div class="metric-value">5</div>
+          <div class="metric-sub">2 vermelhos, 2 amarelos, 1 técnico ligado à coleta parcial do TikTok.</div>
+          <div class="delta info">1 novo nas últimas 2h</div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Cobertura de fontes</div>
+          <div class="metric-value">82%</div>
+          <div class="metric-sub">Instagram, YouTube e Portais estão sólidos. TikTok degradado e X com cobertura baixa.</div>
+          <div class="delta warn">Leitura parcial em vídeo curto</div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Intensidade territorial</div>
+          <div class="metric-value">4</div>
+          <div class="metric-sub">Quatro municípios entraram em zona de atenção. Dois deles puxados pela mesma pauta.</div>
+          <div class="delta down">Porto Velho e Ariquemes pressionam</div>
+        </article>
+      </section>
+
+      <section class="grid hero-grid">
+        <article class="card">
+          <div class="status-pill status-red">● Mudança central detectada</div>
+          <h3 class="hero-title">Narrativa sobre segurança saiu do ruído e virou risco regional nas últimas 6 horas.</h3>
+          <p class="hero-text">
+            O aumento de menções negativas acelerou em Porto Velho, ganhou eco em Ariquemes e começou a contaminar a leitura geral da campanha. O vetor principal veio de portais regionais e comentários em postagens de alta circulação.
+          </p>
+          <div class="stat-row">
+            <div class="mini-stat">
+              <div class="label">Menções negativas</div>
+              <div class="value">+18%</div>
+            </div>
+            <div class="mini-stat">
+              <div class="label">Municípios afetados</div>
+              <div class="value">4</div>
+            </div>
+            <div class="mini-stat">
+              <div class="label">Confiança da leitura</div>
+              <div class="value">84%</div>
+            </div>
+            <div class="mini-stat">
+              <div class="label">Janela crítica</div>
+              <div class="value">06h</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="status-pill status-yellow">● Ação prioritária</div>
+          <h3>O que fazer agora</h3>
+          <div class="action-item">
+            <strong>1. Responder a pauta de segurança até 14h</strong>
+            <p>A narrativa ainda está concentrada o bastante para resposta rápida, com chance real de contenção antes de interiorizar mais.</p>
+          </div>
+          <div class="action-item">
+            <strong>2. Reforçar presença em Porto Velho</strong>
+            <p>A cidade virou o principal irradiador do tema. O custo de silêncio aqui é alto.</p>
+          </div>
+          <div class="action-item">
+            <strong>3. Preparar comparação com o adversário</strong>
+            <p>O adversário está explorando a pauta com mais constância. Há janela para contra-ataque narrativo.</p>
+          </div>
+          <div class="footnote">Ações derivadas de 3 sinais convergentes, 2 fontes confirmadas e 1 fonte parcial.</div>
+        </article>
+      </section>
+
+      <section class="grid mid-grid">
+        <article class="card">
+          <div class="eyebrow">Mapa de risco</div>
+          <h3>Onde a pressão está concentrada</h3>
+          <div class="map">
+            <div class="city-tile red">
+              <div class="city-head">
+                <div>
+                  <div class="city-name">Porto Velho</div>
+                  <div class="city-theme">Segurança pública</div>
+                </div>
+                <div class="city-score">↓ -12%</div>
+              </div>
+              <div class="item-sub">Maior volume, maior repercussão, principal foco de deterioração.</div>
+            </div>
+            <div class="city-tile yellow">
+              <div class="city-head">
+                <div>
+                  <div class="city-name">Ariquemes</div>
+                  <div class="city-theme">Atendimento</div>
+                </div>
+                <div class="city-score">↓ -6%</div>
+              </div>
+              <div class="item-sub">Começando a replicar a narrativa dominante da capital.</div>
+            </div>
+            <div class="city-tile yellow">
+              <div class="city-head">
+                <div>
+                  <div class="city-name">Ji-Paraná</div>
+                  <div class="city-theme">Indefinido</div>
+                </div>
+                <div class="city-score">→ estável</div>
+              </div>
+              <div class="item-sub">Sem crise aberta, mas com aumento discreto de ruído.</div>
+            </div>
+            <div class="city-tile green">
+              <div class="city-head">
+                <div>
+                  <div class="city-name">Vilhena</div>
+                  <div class="city-theme">Apoio local</div>
+                </div>
+                <div class="city-score">↑ +8%</div>
+              </div>
+              <div class="item-sub">Bom terreno para reforço de narrativa favorável.</div>
+            </div>
+            <div class="city-tile green">
+              <div class="city-head">
+                <div>
+                  <div class="city-name">Cacoal</div>
+                  <div class="city-theme">Economia</div>
+                </div>
+                <div class="city-score">↑ +4%</div>
+              </div>
+              <div class="item-sub">Tema favorável crescendo com baixa oposição.</div>
+            </div>
+            <div class="city-tile yellow">
+              <div class="city-head">
+                <div>
+                  <div class="city-name">Rolim de Moura</div>
+                  <div class="city-theme">Baixa amostra</div>
+                </div>
+                <div class="city-score">⚪ parcial</div>
+              </div>
+              <div class="item-sub">Sinal ainda fraco, exige cautela antes de ação.</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Narrativas e disputa</div>
+          <h3>Temas que moldam o campo agora</h3>
+          <ul class="list">
+            <li class="list-item">
+              <span class="bullet red"></span>
+              <div>
+                <div class="item-title">Segurança pública</div>
+                <div class="item-sub">Tema dominante da janela, com polaridade negativa e crescente associação ao candidato.</div>
+              </div>
+              <span class="item-badge">↑ forte</span>
+            </li>
+            <li class="list-item">
+              <span class="bullet yellow"></span>
+              <div>
+                <div class="item-title">Atendimento</div>
+                <div class="item-sub">Tema secundário, menos volumoso, mas mais consistente entre comentários espontâneos.</div>
+              </div>
+              <span class="item-badge">atenção</span>
+            </li>
+            <li class="list-item">
+              <span class="bullet green"></span>
+              <div>
+                <div class="item-title">Economia local</div>
+                <div class="item-sub">Tema favorável e com melhor resposta nas cidades do interior.</div>
+              </div>
+              <span class="item-badge">oportunidade</span>
+            </li>
+          </ul>
+          <div style="height: 10px"></div>
+          <h3>Comparativo com adversários</h3>
+          <ul class="list">
+            <li class="list-item">
+              <span class="bullet blue"></span>
+              <div>
+                <div class="item-title">Silva</div>
+                <div class="item-sub">Ganhou tração ao explorar segurança e amplificou a pauta nas últimas horas.</div>
+              </div>
+              <span class="item-badge">+4 pts</span>
+            </li>
+            <li class="list-item">
+              <span class="bullet yellow"></span>
+              <div>
+                <div class="item-title">Oliveira</div>
+                <div class="item-sub">Sem tração relevante. Mantém presença, mas não dita a conversa.</div>
+              </div>
+              <span class="item-badge">estável</span>
+            </li>
+          </ul>
+        </article>
+      </section>
+
+      <section class="grid bottom-grid">
+        <article class="card timeline">
+          <div class="eyebrow">Linha do tempo dos momentos</div>
+          <h3>Como o cenário virou</h3>
+          <ul class="list">
+            <li class="list-item">
+              <div class="time">09:40</div>
+              <div>
+                <div class="item-title">Portal regional puxou nova onda de crítica sobre segurança</div>
+                <div class="item-sub">Matéria com alto compartilhamento funcionou como gatilho para comentários negativos em cadeia.</div>
+              </div>
+              <span class="item-badge">vermelho</span>
+            </li>
+            <li class="list-item">
+              <div class="time">08:10</div>
+              <div>
+                <div class="item-title">Porto Velho cruzou limiar de risco</div>
+                <div class="item-sub">Sentimento caiu abaixo do limite configurado com volume suficiente para sinal válido.</div>
+              </div>
+              <span class="item-badge">crítico</span>
+            </li>
+            <li class="list-item">
+              <div class="time">07:20</div>
+              <div>
+                <div class="item-title">Adversário Silva intensificou narrativa</div>
+                <div class="item-sub">Três postagens em sequência reforçaram o tema de segurança como vetor de contraste.</div>
+              </div>
+              <span class="item-badge">impacto alto</span>
+            </li>
+            <li class="list-item">
+              <div class="time">06:45</div>
+              <div>
+                <div class="item-title">TikTok entrou em degradação parcial</div>
+                <div class="item-sub">A leitura de vídeo curto passou a ter cobertura reduzida, sem comprometer o núcleo do briefing.</div>
+              </div>
+              <span class="item-badge">técnico</span>
+            </li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <div class="eyebrow">Inbox de alertas e saúde das fontes</div>
+          <h3>O que exige tratamento</h3>
+          <ul class="list">
+            <li class="list-item">
+              <span class="bullet red"></span>
+              <div>
+                <div class="item-title">Crise nascente em Porto Velho</div>
+                <div class="item-sub">Tema segurança com crescimento acima do limiar e risco de interiorização.</div>
+              </div>
+              <span class="item-badge">novo</span>
+            </li>
+            <li class="list-item">
+              <span class="bullet yellow"></span>
+              <div>
+                <div class="item-title">Ariquemes entrou em atenção</div>
+                <div class="item-sub">Sinal mais fraco, porém coerente com a trajetória da capital.</div>
+              </div>
+              <span class="item-badge">monitorar</span>
+            </li>
+            <li class="list-item">
+              <span class="bullet blue"></span>
+              <div>
+                <div class="item-title">TikTok degradado</div>
+                <div class="item-sub">Impacto moderado na leitura de tendências virais. Recomendado cautela em conclusões rápidas.</div>
+              </div>
+              <span class="item-badge">ops</span>
+            </li>
+          </ul>
+          <div style="height: 10px"></div>
+          <h3>Confiabilidade do briefing</h3>
+          <div class="item-sub" style="margin-top: 8px; line-height: 1.6;">
+            Leitura geral sustentada por Instagram, YouTube e Portais. A queda de cobertura em TikTok reduz sensibilidade para microtendências, mas não invalida o cenário principal. Confiança executiva atual: <strong>82%</strong>.
+          </div>
+          <div class="delta info">Dados confirmados + uma fonte parcial</div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
